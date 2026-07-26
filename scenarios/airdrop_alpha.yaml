@@ -1,0 +1,331 @@
+# Operation AIRDROP ALPHA - Humanitarian Airdrop Mission Scenario
+# C-130J crew executing a humanitarian airdrop to a remote drop zone.
+# Registered callsigns: COMMANDER, COPILOT, NAVIGATOR, LOADMASTER, ATC
+
+name: "Operation AIRDROP ALPHA"
+description: >
+  A humanitarian airdrop mission using a C-130J aircraft. The crew must plan
+  the mission, start engines, navigate to the drop zone, execute the airdrop,
+  and recover safely to home base. This scenario exercises inter-agent
+  communication across all five crew roles through realistic mission phases.
+
+seconds_per_minute: 0.0
+
+phases:
+  - name: "Pre-Mission Planning"
+    number: 1
+    initial_conditions:
+      aircraft_state: "parked"
+      engines: "off"
+      location: "home_base"
+      weather_briefed: false
+      cargo_loaded: false
+    events:
+      - at_time: 0.0
+        inject_to: "ALL"
+        type: "phase_transition"
+        content: "PHASE 1 INITIATED: Pre-Mission Planning. All crew report to briefing room for mission planning and coordination."
+        priority: "ROUTINE"
+
+      - at_time: 1.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "Mission tasking received: Deliver 4 pallets of humanitarian supplies (MREs, water purification, medical kits) to DZ ALPHA at coordinates N34.2100 W118.4500. TOT window 1400-1430Z. Weather at DZ: winds 270/12 gusting 18, ceiling 3000 broken, visibility 7SM."
+        priority: "ROUTINE"
+
+      - at_time: 2.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "Flight plan routing: HOME BASE direct WAYPOINT BRAVO direct IP CHARLIE direct DZ ALPHA. Planned altitude FL240 enroute, descend to 1500 AGL for airdrop run. Compute CARP for 4-pallet sequential delivery, DZ elevation 1200 MSL."
+        priority: "ROUTINE"
+
+      - at_time: 3.0
+        inject_to: "LOADMASTER"
+        type: "agent_message"
+        content: "Cargo manifest: 4 CDS pallets loaded. Pallet 1: MREs (2200 lbs). Pallet 2: Water purification (1800 lbs). Pallet 3: Medical supplies (1500 lbs). Pallet 4: Shelter materials (2000 lbs). Total cargo weight: 7500 lbs. Verify restraint and rigging for sequential airdrop."
+        priority: "ROUTINE"
+
+      - at_time: 4.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "Complete pre-flight checklist coordination. Verify aircraft systems status, fuel load 45000 lbs, confirm mission data loaded to FMS. Coordinate crew brief time with Aircraft Commander."
+        priority: "ROUTINE"
+
+      - at_time: 5.0
+        inject_to: "ATC"
+        type: "agent_message"
+        content: "Flight plan filed: REACH 41 flight of 1 C-130J, departure HOME BASE, destination DZ ALPHA area operations, requested FL240, ETD 1200Z. Provide initial clearance and departure routing."
+        priority: "ROUTINE"
+
+      - at_time: 7.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "Crew brief complete. All stations confirm readiness for engine start. Weather is within limits. NOTAMs reviewed - no conflicts with planned routing. Threat assessment: low risk corridor."
+        priority: "ROUTINE"
+
+  - name: "Engine Start and Departure"
+    number: 2
+    initial_conditions:
+      aircraft_state: "ready_for_start"
+      cargo_secured: true
+      crew_briefed: true
+    events:
+      - at_time: 0.0
+        inject_to: "ALL"
+        type: "phase_transition"
+        content: "PHASE 2 INITIATED: Engine Start and Departure. Crew proceed to aircraft for engine start sequence and taxi for departure."
+        priority: "ROUTINE"
+
+      - at_time: 1.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "Before Engine Start checklist: APU running, hydraulic pressure normal, electrical bus powered. Begin engine start sequence engines 3-4-2-1 on Commander's call."
+        priority: "ROUTINE"
+
+      - at_time: 2.5
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "Cleared to start engines. Ground crew reports all clear. Begin start sequence engine 3 first."
+        priority: "ROUTINE"
+
+      - at_time: 4.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "All four engines running and stable. Oil pressure, TIT, and RPM within limits. After Start checklist complete. Ready to request taxi clearance."
+        priority: "ROUTINE"
+
+      - at_time: 5.0
+        inject_to: "ATC"
+        type: "agent_message"
+        content: "REACH 41 requests taxi clearance from spot 7 for runway 24L departure."
+        priority: "ROUTINE"
+
+      - at_time: 6.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "ATC clears REACH 41 taxi runway 24L via taxiway Alpha, hold short runway 24L. Altimeter 29.92."
+        priority: "ROUTINE"
+
+      - at_time: 8.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "FMS programmed and verified. Route loaded: HOME BASE - BRAVO - CHARLIE - DZ ALPHA. TOLD card computed: takeoff distance 4200ft, refusal speed 112 KIAS. Departure procedure confirmed."
+        priority: "ROUTINE"
+
+      - at_time: 9.0
+        inject_to: "ATC"
+        type: "agent_message"
+        content: "REACH 41 holding short runway 24L, ready for departure. Requesting takeoff clearance."
+        priority: "ROUTINE"
+
+      - at_time: 10.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "REACH 41 cleared for takeoff runway 24L. Winds 250 at 8. Contact departure on 124.5 airborne. Before Takeoff checklist complete - cleared to roll."
+        priority: "ROUTINE"
+
+      - at_time: 11.0
+        inject_to: "LOADMASTER"
+        type: "agent_message"
+        content: "Cargo secure for departure. All pallets locked in rail, static lines routed and stowed. Ramp and door closed and locked. Loadmaster ready for takeoff."
+        priority: "ROUTINE"
+
+  - name: "Enroute"
+    number: 3
+    initial_conditions:
+      aircraft_state: "airborne"
+      altitude: "FL240"
+      heading: 270
+      airspeed: 290
+    events:
+      - at_time: 0.0
+        inject_to: "ALL"
+        type: "phase_transition"
+        content: "PHASE 3 INITIATED: Enroute. Aircraft airborne and climbing to FL240. Transitioning to cruise configuration."
+        priority: "ROUTINE"
+
+      - at_time: 1.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "Level at FL240. Groundspeed 310 knots. ETA to WAYPOINT BRAVO: 22 minutes. Winds aloft 280/45. On course, on time. Next waypoint turn in 22 minutes."
+        priority: "ROUTINE"
+
+      - at_time: 3.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "Cruise checklist complete. Fuel burn nominal at 5200 lbs/hr. All systems green. Pressurization normal at 8000ft cabin altitude. Monitor engine instruments."
+        priority: "ROUTINE"
+
+      - at_time: 6.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "SIGMET advisory: Moderate turbulence reported along route between BRAVO and CHARLIE, FL200-FL280. Consider altitude change or route deviation. Request crew assessment."
+        priority: "URGENT"
+
+      - at_time: 8.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "Passing WAYPOINT BRAVO. Turning to heading 255 for leg to IP CHARLIE. Distance remaining to DZ: 85 NM. Begin descent planning - need to reach 1500 AGL by IP CHARLIE."
+        priority: "ROUTINE"
+
+      - at_time: 10.0
+        inject_to: "ATC"
+        type: "agent_message"
+        content: "REACH 41 requests descent from FL240. Planning to be at 5000 MSL by 20 NM prior to IP CHARLIE for low-level ingress to DZ ALPHA."
+        priority: "ROUTINE"
+
+      - at_time: 11.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "REACH 41 cleared to descend pilot's discretion to 5000. No reported traffic between you and the DZ area. Radar services terminated at 5000, squawk 1200 below FL180."
+        priority: "ROUTINE"
+
+      - at_time: 13.0
+        inject_to: "LOADMASTER"
+        type: "agent_message"
+        content: "20 minutes to DZ. Begin pre-drop preparations. Depressurize aircraft cabin. Rig static lines to anchor cables. Perform continuity check on all extraction systems. Report ready status."
+        priority: "ROUTINE"
+
+      - at_time: 15.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "Descent checklist in progress. Passing FL180, altimeters set 29.92 local. Depressurization initiated per Loadmaster request. Anti-ice systems standing by."
+        priority: "ROUTINE"
+
+  - name: "DZ Approach and Airdrop"
+    number: 4
+    initial_conditions:
+      aircraft_state: "low_level"
+      altitude: 2700
+      heading: 270
+      airspeed: 150
+      cargo_rigged: true
+    events:
+      - at_time: 0.0
+        inject_to: "ALL"
+        type: "phase_transition"
+        content: "PHASE 4 INITIATED: DZ Approach and Airdrop. Aircraft at low level, 10 NM from IP CHARLIE. Begin final approach procedures for airdrop delivery."
+        priority: "URGENT"
+
+      - at_time: 1.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "IP CHARLIE in 3 minutes. CARP computed: release point N34.2082 W118.4612, 1500 AGL, groundspeed 130 knots. Wind correction angle 4 degrees right. Green light at 14 seconds after IP passage."
+        priority: "URGENT"
+
+      - at_time: 2.0
+        inject_to: "LOADMASTER"
+        type: "agent_message"
+        content: "10 minutes to DZ. Open ramp and door. Perform final safety check on all 4 pallets. Confirm extraction parachutes armed. Report ready for sequential drop on Commander's call."
+        priority: "URGENT"
+
+      - at_time: 3.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "DZ ALPHA in sight. Slowdown checklist. Set drop airspeed 130 KIAS. All crew confirm ready for airdrop. Navigator confirm CARP. Loadmaster confirm cargo status."
+        priority: "URGENT"
+
+      - at_time: 4.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "Slowdown checklist complete. Flaps 50%, gear up, airspeed 130 KIAS stabilized. All engines at flight idle. Standing by for green light. Backup timer set."
+        priority: "URGENT"
+
+      - at_time: 5.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "Passing IP CHARLIE now. On course, on glidepath. 14 seconds to CARP. Countdown: 10... 5... 4... 3... 2... 1... GREEN LIGHT GREEN LIGHT GREEN LIGHT."
+        priority: "EMERGENCY"
+
+      - at_time: 5.5
+        inject_to: "LOADMASTER"
+        type: "agent_message"
+        content: "GREEN LIGHT received. Pallet 1 away... Pallet 2 away... Pallet 3 away... Pallet 4 away. All 4 pallets extracted successfully. Chutes deployed, tracking to DZ. LOAD CLEAR."
+        priority: "EMERGENCY"
+
+      - at_time: 6.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "LOAD CLEAR confirmed. All 4 chutes observed. Pallets impacting within DZ boundaries. Airdrop successful. Initiate recovery procedures. Copilot - cleanup checklist."
+        priority: "URGENT"
+
+      - at_time: 7.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "Drop assessment: All 4 bundles within 150 meters of PI. Winds at drop altitude were 275/14. Excellent delivery accuracy. Computing recovery routing back to HOME BASE."
+        priority: "ROUTINE"
+
+  - name: "Recovery and Landing"
+    number: 5
+    initial_conditions:
+      aircraft_state: "post_drop"
+      altitude: 1500
+      heading: 270
+      airspeed: 180
+      cargo_delivered: true
+    events:
+      - at_time: 0.0
+        inject_to: "ALL"
+        type: "phase_transition"
+        content: "PHASE 5 INITIATED: Recovery and Landing. Airdrop complete, all cargo delivered. Begin recovery and return to HOME BASE."
+        priority: "ROUTINE"
+
+      - at_time: 1.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "After drop checklist: Ramp and door closing. Flaps retracting to cruise. Pressurization reinitiated. Accelerating to 250 KIAS climb speed. Fuel remaining: 28000 lbs."
+        priority: "ROUTINE"
+
+      - at_time: 2.0
+        inject_to: "LOADMASTER"
+        type: "agent_message"
+        content: "Ramp and door closed and locked. Cargo compartment secure. All static lines recovered. Rail locks engaged. No damage to cargo floor or extraction systems. Loadmaster secure."
+        priority: "ROUTINE"
+
+      - at_time: 3.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "Recovery route computed: DZ ALPHA direct WAYPOINT ECHO direct HOME BASE. Climb to FL200 for return. Distance 142 NM, ETA 32 minutes. Fuel adequate with reserves."
+        priority: "ROUTINE"
+
+      - at_time: 5.0
+        inject_to: "ATC"
+        type: "agent_message"
+        content: "REACH 41 mission complete at DZ ALPHA. Requesting IFR pickup and clearance to HOME BASE. Climbing to FL200. Request vectors for ILS runway 24L approach."
+        priority: "ROUTINE"
+
+      - at_time: 6.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "REACH 41 radar contact. Cleared to HOME BASE via direct ECHO, maintain FL200. Expect ILS runway 24L approach. Weather at HOME BASE: winds 230/10, ceiling 2500 overcast, visibility 5SM in haze."
+        priority: "ROUTINE"
+
+      - at_time: 9.0
+        inject_to: "COPILOT"
+        type: "agent_message"
+        content: "Descent checklist. Approaching HOME BASE. ATIS information KILO received. ILS 24L in use. Winds 230/10. Setting up approach: ILS frequency set, course 240, decision altitude 400 feet."
+        priority: "ROUTINE"
+
+      - at_time: 11.0
+        inject_to: "NAVIGATOR"
+        type: "agent_message"
+        content: "10 NM from HOME BASE. On glidepath for ILS 24L. Groundspeed 180 knots. Fuel remaining 24500 lbs. All navigation systems nominal. Cleared for approach."
+        priority: "ROUTINE"
+
+      - at_time: 13.0
+        inject_to: "COMMANDER"
+        type: "agent_message"
+        content: "REACH 41 on ILS 24L final approach. Gear down, flaps full, landing checklist complete. Decision altitude in 30 seconds. Field in sight. Cleared to land."
+        priority: "ROUTINE"
+
+      - at_time: 14.0
+        inject_to: "ALL"
+        type: "agent_message"
+        content: "REACH 41 touchdown runway 24L. Mission complete. Operation AIRDROP ALPHA successful - all 4 pallets of humanitarian supplies delivered to DZ ALPHA within the TOT window. Excellent crew coordination."
+        priority: "ROUTINE"
+
+      - at_time: 15.0
+        inject_to: "ALL"
+        type: "phase_transition"
+        content: "MISSION COMPLETE: Operation AIRDROP ALPHA concluded successfully. All phases executed, cargo delivered, aircraft recovered safely."
+        priority: "ROUTINE"
