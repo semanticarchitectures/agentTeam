@@ -22,6 +22,12 @@ from core.models import (
     SimulationSummary,
 )
 from core.scenario_runner import ScenarioRunner
+from core.environment import EnvironmentStateStore, set_active_store
+from core.defaults import (
+    generate_default_weather,
+    generate_default_aircraft,
+    generate_default_winds_aloft,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +76,10 @@ class Orchestrator:
         self._emergency_active: bool = False
         self._phase_events_complete: bool = False
         self._start_time: float = 0.0
+
+        # Environment state store
+        self._env_store = EnvironmentStateStore()
+        set_active_store(self._env_store)
 
         # Observer callback hooks
         self._on_phase_transition: list[Callable[[str, int], Awaitable[None]]] = []
@@ -207,6 +217,22 @@ class Orchestrator:
             len(self._runner.scenario.phases),
         )
 
+        # Initialize environment state store from first phase or defaults
+        scenario = self._runner.scenario
+        first_phase = scenario.phases[0] if scenario.phases else None
+        if first_phase and first_phase.environment:
+            self._env_store.initialize(first_phase.environment)
+        else:
+            # Use default values for backward compatibility
+            default_env = {
+                "weather": generate_default_weather(),
+                "aircraft": generate_default_aircraft(),
+                "winds_aloft": generate_default_winds_aloft(),
+            }
+            self._env_store.initialize(default_env)
+
+        logger.info("Environment state store initialized")
+
     async def _run_phase(self, phase: ScenarioPhase) -> None:
         """Execute a single mission phase with round-robin turn-taking.
 
@@ -219,6 +245,15 @@ class Orchestrator:
         logger.info(
             "Starting phase %d: '%s'", phase.number, phase.name
         )
+
+        # Update environment state store for this phase (before agents act)
+        if phase.environment is not None:
+            self._env_store.update(phase.environment)
+            logger.info(
+                "Environment state updated for phase %d: '%s'",
+                phase.number,
+                phase.name,
+            )
 
         # Notify phase transition observers
         for callback in self._on_phase_transition:
@@ -311,21 +346,25 @@ class Orchestrator:
         Degraded agents are excluded from turn-taking. Each agent processes
         any pending messages in its queue during its turn.
         """
-        for callsign in self._agent_order:
-            agent = self._agents.get(callsign)
-            if agent is None:
-                continue
+        self._env_store.lock()
+        try:
+            for callsign in self._agent_order:
+                agent = self._agents.get(callsign)
+                if agent is None:
+                    continue
 
-            # Skip degraded agents
-            if hasattr(agent, "degraded") and agent.degraded:
-                continue
+                # Skip degraded agents
+                if hasattr(agent, "degraded") and agent.degraded:
+                    continue
 
-            # Notify turn completion observers
-            for callback in self._on_turn_complete:
-                try:
-                    await callback(callsign)
-                except Exception:
-                    logger.exception("Turn completion observer error for '%s'", callsign)
+                # Notify turn completion observers
+                for callback in self._on_turn_complete:
+                    try:
+                        await callback(callsign)
+                    except Exception:
+                        logger.exception("Turn completion observer error for '%s'", callsign)
+        finally:
+            self._env_store.unlock()
 
     async def _message_observer(self, msg: AgentMessage) -> None:
         """Internal observer callback for tracking messages and handling emergencies.

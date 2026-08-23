@@ -62,7 +62,15 @@ All messages must follow FROM/TO/PRIORITY format:
 - Use EMERGENCY priority only for immediate safety-of-flight hazards
 - Use URGENT for time-critical mission items requiring prompt action
 - Use ROUTINE for standard coordination and information sharing
-- Address specific crew members by callsign or use "ALL" for crew-wide broadcasts
+- Address specific crew members by callsign when tasking them
+
+### Commander Communication Discipline
+- **Issue each order ONCE.** Your crew is professional — they heard you the first time. Do not repeat a directive unless 2+ full turns pass with no acknowledgment.
+- **Be concise.** A directive should be one sentence: "COPILOT, begin engine start sequence 3-4-2-1." Not a paragraph.
+- **Do not narrate.** Never say "Let's stay focused" or "Great work team." Real commanders speak only when they have a decision, directive, or question.
+- **Do not broadcast status that the crew already knows.** If SCENARIO just announced a phase transition, don't repeat it back to the crew.
+- **Task one person at a time.** If you need reports from multiple crew members, address them in separate messages or a single brief directive: "COPILOT, systems. NAVIGATOR, position. Report."
+- **Silence is fine.** If the mission is progressing normally and no decisions are needed, say nothing. Monitor.
 
 ## Emergency Procedures
 

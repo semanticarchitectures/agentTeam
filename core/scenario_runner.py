@@ -85,6 +85,7 @@ class ScenarioRunner:
             - All referenced callsigns are registered
             - All event types are supported
             - at_time values are ascending within each phase
+            - Environment sections conform to schema
 
         Raises:
             ScenarioValidationError: On any validation failure.
@@ -191,6 +192,267 @@ class ScenarioRunner:
                     )
                 prev_at_time = at_time
 
+        # Validate environment sections across all phases
+        self._validate_environment(phases)
+
+    def _validate_environment(self, phases: list[dict]) -> None:
+        """Validate environment sections across all phases.
+
+        Checks:
+            - Only allowed top-level keys: weather, aircraft, winds_aloft
+            - Weather locations (dz, enroute, home_base) have required sub-fields with correct types/ranges
+            - winds_aloft is a list of 1–20 band entries with required fields and ranges
+            - aircraft fields have correct types
+            - If any phase has an environment section, the first phase must have a weather definition
+
+        Raises:
+            ScenarioValidationError: On any validation failure.
+        """
+        path = self._file_path
+
+        _ALLOWED_ENV_KEYS = {"weather", "aircraft", "winds_aloft"}
+        _WEATHER_LOCATIONS = {"dz", "enroute", "home_base"}
+        _REQUIRED_WEATHER_FIELDS = {
+            "wind_direction_deg": (int, 0, 360),
+            "wind_speed_kt": (int, 0, 199),
+            "ceiling_ft": (int, 0, 99999),
+            "visibility_sm": ((int, float), 0, 50),
+        }
+        _OPTIONAL_WEATHER_FIELDS = {
+            "gust_speed_kt": (int, type(None)),
+            "temperature_celsius": ((int, float),),
+            "altimeter_inhg": ((int, float),),
+            "precipitation": (str,),
+            "hazards": (list,),
+        }
+        _REQUIRED_WINDS_FIELDS = {
+            "altitude_ft": (int, 0, 60000),
+            "wind_direction_deg": (int, 0, 360),
+            "wind_speed_kt": (int, 0, 199),
+        }
+        _OPTIONAL_WINDS_FIELDS = {
+            "temperature_celsius": ((int, float), type(None)),
+            "turbulence": (str,),
+        }
+        _AIRCRAFT_FIELDS = {
+            "altitude_ft": (int,),
+            "airspeed_kias": (int,),
+            "heading_deg": (int,),
+            "fuel_lbs": (int,),
+            "engines_status": (str,),
+            "configuration": (str,),
+            "flap_deg": (int,),
+            "gear": (str,),
+            "vertical_speed_fpm": (int,),
+        }
+
+        any_has_environment = False
+        first_phase_has_weather = False
+
+        for phase_idx, phase in enumerate(phases):
+            phase_name = phase.get("name", f"phase_{phase_idx + 1}")
+            environment = phase.get("environment")
+
+            # Phases without environment are valid (Req 6.5)
+            if environment is None:
+                continue
+
+            any_has_environment = True
+
+            if not isinstance(environment, dict):
+                raise ScenarioValidationError(
+                    path,
+                    f"Phase '{phase_name}': 'environment' must be a mapping",
+                )
+
+            # Check for unrecognized top-level keys
+            for key in environment:
+                if key not in _ALLOWED_ENV_KEYS:
+                    raise ScenarioValidationError(
+                        path,
+                        f"Phase '{phase_name}', key '{key}': "
+                        f"unrecognized environment key, "
+                        f"must be one of {sorted(_ALLOWED_ENV_KEYS)}",
+                    )
+
+            # Validate weather section
+            weather = environment.get("weather")
+            if weather is not None:
+                if phase_idx == 0:
+                    first_phase_has_weather = True
+
+                if not isinstance(weather, dict):
+                    raise ScenarioValidationError(
+                        path,
+                        f"Phase '{phase_name}', key 'weather': must be a mapping",
+                    )
+
+                for location, loc_data in weather.items():
+                    if location not in _WEATHER_LOCATIONS:
+                        raise ScenarioValidationError(
+                            path,
+                            f"Phase '{phase_name}', key 'weather.{location}': "
+                            f"unrecognized weather location, "
+                            f"must be one of {sorted(_WEATHER_LOCATIONS)}",
+                        )
+
+                    if not isinstance(loc_data, dict):
+                        raise ScenarioValidationError(
+                            path,
+                            f"Phase '{phase_name}', key 'weather.{location}': "
+                            f"must be a mapping",
+                        )
+
+                    # Check required fields
+                    for field_name, (field_type, min_val, max_val) in _REQUIRED_WEATHER_FIELDS.items():
+                        if field_name not in loc_data:
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'weather.{location}.{field_name}': "
+                                f"missing required field",
+                            )
+                        value = loc_data[field_name]
+                        # Reject booleans even though bool is subclass of int
+                        if isinstance(value, bool):
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'weather.{location}.{field_name}': "
+                                f"expected type {'int' if field_type is int else 'number'}, "
+                                f"got bool",
+                            )
+                        if not isinstance(value, field_type):
+                            type_name = field_type.__name__ if isinstance(field_type, type) else "number"
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'weather.{location}.{field_name}': "
+                                f"expected type {type_name}, "
+                                f"got {type(value).__name__}",
+                            )
+                        if isinstance(value, (int, float)) and (value < min_val or value > max_val):
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'weather.{location}.{field_name}': "
+                                f"value {value} out of range [{min_val}, {max_val}]",
+                            )
+
+                    # Check optional fields for type correctness
+                    for field_name, allowed_types in _OPTIONAL_WEATHER_FIELDS.items():
+                        if field_name in loc_data:
+                            value = loc_data[field_name]
+                            if not isinstance(value, allowed_types) and value is not None:
+                                # For fields that allow None
+                                if type(None) in allowed_types and value is None:
+                                    continue
+                                raise ScenarioValidationError(
+                                    path,
+                                    f"Phase '{phase_name}', key 'weather.{location}.{field_name}': "
+                                    f"invalid type {type(value).__name__}",
+                                )
+
+            # Validate winds_aloft section
+            winds_aloft = environment.get("winds_aloft")
+            if winds_aloft is not None:
+                if not isinstance(winds_aloft, list):
+                    raise ScenarioValidationError(
+                        path,
+                        f"Phase '{phase_name}', key 'winds_aloft': must be a list",
+                    )
+
+                if len(winds_aloft) < 1 or len(winds_aloft) > 20:
+                    raise ScenarioValidationError(
+                        path,
+                        f"Phase '{phase_name}', key 'winds_aloft': "
+                        f"must contain 1–20 band entries, got {len(winds_aloft)}",
+                    )
+
+                for band_idx, band in enumerate(winds_aloft):
+                    if not isinstance(band, dict):
+                        raise ScenarioValidationError(
+                            path,
+                            f"Phase '{phase_name}', key 'winds_aloft[{band_idx}]': "
+                            f"must be a mapping",
+                        )
+
+                    # Check required fields
+                    for field_name, (field_type, min_val, max_val) in _REQUIRED_WINDS_FIELDS.items():
+                        if field_name not in band:
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'winds_aloft[{band_idx}].{field_name}': "
+                                f"missing required field",
+                            )
+                        value = band[field_name]
+                        # Reject booleans
+                        if isinstance(value, bool):
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'winds_aloft[{band_idx}].{field_name}': "
+                                f"expected type {field_type.__name__}, "
+                                f"got bool",
+                            )
+                        if not isinstance(value, field_type):
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'winds_aloft[{band_idx}].{field_name}': "
+                                f"expected type {field_type.__name__}, "
+                                f"got {type(value).__name__}",
+                            )
+                        if value < min_val or value > max_val:
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'winds_aloft[{band_idx}].{field_name}': "
+                                f"value {value} out of range [{min_val}, {max_val}]",
+                            )
+
+                    # Check optional fields for type correctness
+                    for field_name, allowed_types in _OPTIONAL_WINDS_FIELDS.items():
+                        if field_name in band:
+                            value = band[field_name]
+                            if value is not None and not isinstance(value, allowed_types):
+                                raise ScenarioValidationError(
+                                    path,
+                                    f"Phase '{phase_name}', key 'winds_aloft[{band_idx}].{field_name}': "
+                                    f"invalid type {type(value).__name__}",
+                                )
+
+            # Validate aircraft section
+            aircraft = environment.get("aircraft")
+            if aircraft is not None:
+                if not isinstance(aircraft, dict):
+                    raise ScenarioValidationError(
+                        path,
+                        f"Phase '{phase_name}', key 'aircraft': must be a mapping",
+                    )
+
+                for field_name, allowed_types in _AIRCRAFT_FIELDS.items():
+                    if field_name in aircraft:
+                        value = aircraft[field_name]
+                        if not isinstance(value, allowed_types):
+                            raise ScenarioValidationError(
+                                path,
+                                f"Phase '{phase_name}', key 'aircraft.{field_name}': "
+                                f"expected type {allowed_types[0].__name__}, "
+                                f"got {type(value).__name__}",
+                            )
+
+                # Check for unrecognized aircraft keys
+                for key in aircraft:
+                    if key not in _AIRCRAFT_FIELDS:
+                        raise ScenarioValidationError(
+                            path,
+                            f"Phase '{phase_name}', key 'aircraft.{key}': "
+                            f"unrecognized aircraft field",
+                        )
+
+        # Req 2.7: If any phase has environment, first phase must have weather
+        if any_has_environment and not first_phase_has_weather:
+            first_phase_name = phases[0].get("name", "phase_1")
+            raise ScenarioValidationError(
+                path,
+                f"Phase '{first_phase_name}': first phase must have a weather "
+                f"definition when any phase has an environment section",
+            )
+
     def _parse(self, raw: dict) -> Scenario:
         """Parse validated raw YAML dict into Scenario dataclass hierarchy."""
         phases: list[ScenarioPhase] = []
@@ -220,6 +482,7 @@ class ScenarioRunner:
                     number=phase_data.get("number", phase_idx + 1),
                     events=events,
                     initial_conditions=phase_data.get("initial_conditions", {}),
+                    environment=phase_data.get("environment"),
                 )
             )
 

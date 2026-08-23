@@ -123,12 +123,14 @@ class ScenarioPhase:
         number: Sequential phase number.
         events: Ordered list of timed events to inject during this phase.
         initial_conditions: Optional dict of starting parameters for the phase.
+        environment: Optional dict of environment state for this phase.
     """
 
     name: str
     number: int
     events: list[ScenarioEvent]
     initial_conditions: dict = field(default_factory=dict)
+    environment: dict | None = None
 
 
 @dataclass

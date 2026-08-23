@@ -15,7 +15,7 @@
 | **Mission Type** | Humanitarian Airdrop — Container Delivery System (CDS) |
 | **Aircraft** | C-130J-30 Super Hercules |
 | **Tail Number** | 08-5683 |
-| **Call Sign** | ATLAS 21 |
+| **Call Sign** | REACH 41 |
 | **Tasking Authority** | Joint Force Air Component Commander (JFACC) |
 | **Supported Organization** | UN Office for the Coordination of Humanitarian Affairs (OCHA) |
 | **Purpose** | Emergency delivery of potable water, food, medical supplies, and shelter materials to displaced civilian population |
@@ -125,7 +125,7 @@
 | Center (Enroute) | 132.45 MHz | CENTER |
 | DZ Control (Approach) | 119.8 MHz | KINGPIN |
 | Drop Zone Common | 34.5 MHz (UHF) | DZ CONTROL |
-| Air-to-Air (Crew) | 253.5 MHz (UHF) | ATLAS 21 inter |
+| Air-to-Air (Crew) | 253.5 MHz (UHF) | REACH 41 inter |
 | Guard / Emergency | 121.5 MHz / 243.0 MHz | GUARD |
 | ATIS (Departure) | 127.25 MHz | ATIS |
 | ATIS (Recovery) | 127.25 MHz | ATIS |

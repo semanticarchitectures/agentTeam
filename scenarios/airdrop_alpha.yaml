@@ -14,6 +14,56 @@ seconds_per_minute: 0.0
 phases:
   - name: "Pre-Mission Planning"
     number: 1
+    environment:
+      weather:
+        dz:
+          wind_direction_deg: 270
+          wind_speed_kt: 12
+          gust_speed_kt: 18
+          visibility_sm: 7.0
+          ceiling_ft: 3000
+          temperature_celsius: 22.0
+          altimeter_inhg: 29.92
+        enroute:
+          wind_direction_deg: 280
+          wind_speed_kt: 15
+          visibility_sm: 10.0
+          ceiling_ft: 25000
+          temperature_celsius: -35.0
+          altimeter_inhg: 29.92
+        home_base:
+          wind_direction_deg: 250
+          wind_speed_kt: 8
+          visibility_sm: 10.0
+          ceiling_ft: 5000
+          temperature_celsius: 18.0
+          altimeter_inhg: 29.92
+      aircraft:
+        altitude_ft: 0
+        airspeed_kias: 0
+        heading_deg: 240
+        fuel_lbs: 45000
+        engines_status: "off"
+        configuration: "parked"
+        flap_deg: 0
+        gear: "down"
+        vertical_speed_fpm: 0
+      winds_aloft:
+        - altitude_ft: 5000
+          wind_direction_deg: 260
+          wind_speed_kt: 20
+          temperature_celsius: 5.0
+          turbulence: "none"
+        - altitude_ft: 10000
+          wind_direction_deg: 270
+          wind_speed_kt: 30
+          temperature_celsius: -5.0
+          turbulence: "none"
+        - altitude_ft: 24000
+          wind_direction_deg: 280
+          wind_speed_kt: 45
+          temperature_celsius: -35.0
+          turbulence: "none"
     initial_conditions:
       aircraft_state: "parked"
       engines: "off"
@@ -65,6 +115,56 @@ phases:
 
   - name: "Engine Start and Departure"
     number: 2
+    environment:
+      weather:
+        dz:
+          wind_direction_deg: 270
+          wind_speed_kt: 12
+          gust_speed_kt: 18
+          visibility_sm: 7.0
+          ceiling_ft: 3000
+          temperature_celsius: 22.0
+          altimeter_inhg: 29.92
+        enroute:
+          wind_direction_deg: 280
+          wind_speed_kt: 15
+          visibility_sm: 10.0
+          ceiling_ft: 25000
+          temperature_celsius: -35.0
+          altimeter_inhg: 29.92
+        home_base:
+          wind_direction_deg: 250
+          wind_speed_kt: 8
+          visibility_sm: 10.0
+          ceiling_ft: 5000
+          temperature_celsius: 18.0
+          altimeter_inhg: 29.92
+      aircraft:
+        altitude_ft: 0
+        airspeed_kias: 0
+        heading_deg: 240
+        fuel_lbs: 45000
+        engines_status: "starting"
+        configuration: "parked"
+        flap_deg: 0
+        gear: "down"
+        vertical_speed_fpm: 0
+      winds_aloft:
+        - altitude_ft: 5000
+          wind_direction_deg: 260
+          wind_speed_kt: 20
+          temperature_celsius: 5.0
+          turbulence: "none"
+        - altitude_ft: 10000
+          wind_direction_deg: 270
+          wind_speed_kt: 30
+          temperature_celsius: -5.0
+          turbulence: "none"
+        - altitude_ft: 24000
+          wind_direction_deg: 280
+          wind_speed_kt: 45
+          temperature_celsius: -35.0
+          turbulence: "none"
     initial_conditions:
       aircraft_state: "ready_for_start"
       cargo_secured: true
@@ -132,6 +232,61 @@ phases:
 
   - name: "Enroute"
     number: 3
+    environment:
+      weather:
+        dz:
+          wind_direction_deg: 270
+          wind_speed_kt: 12
+          gust_speed_kt: 18
+          visibility_sm: 7.0
+          ceiling_ft: 3000
+          temperature_celsius: 22.0
+          altimeter_inhg: 29.92
+        enroute:
+          wind_direction_deg: 280
+          wind_speed_kt: 45
+          visibility_sm: 50.0
+          ceiling_ft: 40000
+          temperature_celsius: -35.0
+          altimeter_inhg: 29.92
+        home_base:
+          wind_direction_deg: 250
+          wind_speed_kt: 8
+          visibility_sm: 10.0
+          ceiling_ft: 5000
+          temperature_celsius: 18.0
+          altimeter_inhg: 29.92
+      aircraft:
+        altitude_ft: 24000
+        airspeed_kias: 290
+        heading_deg: 270
+        fuel_lbs: 40000
+        engines_status: "running"
+        configuration: "clean"
+        flap_deg: 0
+        gear: "up"
+        vertical_speed_fpm: 0
+      winds_aloft:
+        - altitude_ft: 5000
+          wind_direction_deg: 260
+          wind_speed_kt: 20
+          temperature_celsius: 5.0
+          turbulence: "none"
+        - altitude_ft: 10000
+          wind_direction_deg: 270
+          wind_speed_kt: 30
+          temperature_celsius: -5.0
+          turbulence: "none"
+        - altitude_ft: 18000
+          wind_direction_deg: 275
+          wind_speed_kt: 40
+          temperature_celsius: -20.0
+          turbulence: "light"
+        - altitude_ft: 24000
+          wind_direction_deg: 280
+          wind_speed_kt: 45
+          temperature_celsius: -35.0
+          turbulence: "moderate"
     initial_conditions:
       aircraft_state: "airborne"
       altitude: "FL240"
@@ -194,6 +349,56 @@ phases:
 
   - name: "DZ Approach and Airdrop"
     number: 4
+    environment:
+      weather:
+        dz:
+          wind_direction_deg: 275
+          wind_speed_kt: 11
+          gust_speed_kt: 16
+          visibility_sm: 7.0
+          ceiling_ft: 3000
+          temperature_celsius: 22.0
+          altimeter_inhg: 29.92
+        enroute:
+          wind_direction_deg: 275
+          wind_speed_kt: 14
+          visibility_sm: 10.0
+          ceiling_ft: 5000
+          temperature_celsius: 15.0
+          altimeter_inhg: 29.92
+        home_base:
+          wind_direction_deg: 240
+          wind_speed_kt: 9
+          visibility_sm: 8.0
+          ceiling_ft: 4000
+          temperature_celsius: 17.0
+          altimeter_inhg: 29.90
+      aircraft:
+        altitude_ft: 2700
+        airspeed_kias: 150
+        heading_deg: 270
+        fuel_lbs: 34000
+        engines_status: "running"
+        configuration: "airdrop"
+        flap_deg: 50
+        gear: "up"
+        vertical_speed_fpm: 0
+      winds_aloft:
+        - altitude_ft: 1500
+          wind_direction_deg: 270
+          wind_speed_kt: 12
+          temperature_celsius: 20.0
+          turbulence: "none"
+        - altitude_ft: 2700
+          wind_direction_deg: 275
+          wind_speed_kt: 14
+          temperature_celsius: 18.0
+          turbulence: "light"
+        - altitude_ft: 5000
+          wind_direction_deg: 280
+          wind_speed_kt: 20
+          temperature_celsius: 10.0
+          turbulence: "none"
     initial_conditions:
       aircraft_state: "low_level"
       altitude: 2700
@@ -257,6 +462,56 @@ phases:
 
   - name: "Recovery and Landing"
     number: 5
+    environment:
+      weather:
+        dz:
+          wind_direction_deg: 275
+          wind_speed_kt: 11
+          gust_speed_kt: 16
+          visibility_sm: 7.0
+          ceiling_ft: 3000
+          temperature_celsius: 22.0
+          altimeter_inhg: 29.92
+        enroute:
+          wind_direction_deg: 270
+          wind_speed_kt: 20
+          visibility_sm: 10.0
+          ceiling_ft: 10000
+          temperature_celsius: -10.0
+          altimeter_inhg: 29.90
+        home_base:
+          wind_direction_deg: 230
+          wind_speed_kt: 10
+          visibility_sm: 5.0
+          ceiling_ft: 2500
+          temperature_celsius: 16.0
+          altimeter_inhg: 29.88
+      aircraft:
+        altitude_ft: 5000
+        airspeed_kias: 250
+        heading_deg: 90
+        fuel_lbs: 28000
+        engines_status: "running"
+        configuration: "clean"
+        flap_deg: 0
+        gear: "up"
+        vertical_speed_fpm: 1500
+      winds_aloft:
+        - altitude_ft: 5000
+          wind_direction_deg: 260
+          wind_speed_kt: 18
+          temperature_celsius: 8.0
+          turbulence: "none"
+        - altitude_ft: 10000
+          wind_direction_deg: 265
+          wind_speed_kt: 25
+          temperature_celsius: -2.0
+          turbulence: "none"
+        - altitude_ft: 20000
+          wind_direction_deg: 270
+          wind_speed_kt: 35
+          temperature_celsius: -25.0
+          turbulence: "none"
     initial_conditions:
       aircraft_state: "post_drop"
       altitude: 1500

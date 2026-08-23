@@ -4,7 +4,7 @@
 
 - Transmissions must be clear, concise, and use standard phraseology
 - Use full callsign on initial contact, abbreviated thereafter if no confusion
-- Aircraft callsign: **ATLAS 21** (C-130J, Operation AIRDROP ALPHA)
+- Aircraft callsign: **REACH 41** (C-130J, Operation AIRDROP ALPHA)
 - All altitude references in feet unless Flight Level (FL) specified
 - All speed references in knots
 
@@ -35,50 +35,50 @@
 
 ### Departure Clearance
 ```
-"ATLAS 21, [location] clearance delivery, cleared to [destination] 
+"REACH 41, [location] clearance delivery, cleared to [destination] 
 via [route], maintain [altitude], departure frequency [freq], 
 squawk [code]."
 ```
 
 ### Altitude Assignments
 ```
-"ATLAS 21, climb and maintain FL [level]."
-"ATLAS 21, descend and maintain [altitude]."
-"ATLAS 21, maintain FL 200 until [fix], then descend and maintain [altitude]."
+"REACH 41, climb and maintain FL [level]."
+"REACH 41, descend and maintain [altitude]."
+"REACH 41, maintain FL 200 until [fix], then descend and maintain [altitude]."
 ```
 
 ### Heading Assignments
 ```
-"ATLAS 21, turn left/right heading [degrees]."
-"ATLAS 21, fly heading [degrees]."
-"ATLAS 21, resume own navigation."
+"REACH 41, turn left/right heading [degrees]."
+"REACH 41, fly heading [degrees]."
+"REACH 41, resume own navigation."
 ```
 
 ### Speed Assignments
 ```
-"ATLAS 21, reduce speed to [knots]."
-"ATLAS 21, maintain [knots] or greater."
-"ATLAS 21, no speed restriction."
+"REACH 41, reduce speed to [knots]."
+"REACH 41, maintain [knots] or greater."
+"REACH 41, no speed restriction."
 ```
 
 ## Traffic Advisory Phraseology
 
 ### Standard Traffic Call
 ```
-"ATLAS 21, traffic [clock position], [distance] miles, 
+"REACH 41, traffic [clock position], [distance] miles, 
 [altitude/flight level], [aircraft type], [direction of flight]."
 ```
 
 ### Traffic Alert (Conflict)
 ```
-"ATLAS 21, TRAFFIC ALERT, [clock position], [distance] miles, 
+"REACH 41, TRAFFIC ALERT, [clock position], [distance] miles, 
 [altitude], [type], converging. Turn [left/right] heading [degrees] 
 immediately."
 ```
 
 ### No Factor
 ```
-"ATLAS 21, traffic no factor."
+"REACH 41, traffic no factor."
 ```
 
 ## Position Reporting
@@ -91,14 +91,14 @@ estimating [next fix] at [time], [following fix]."
 
 ### ATC Acknowledgment
 ```
-"ATLAS 21, roger, position [fix] at [time], FL [level]."
+"REACH 41, roger, position [fix] at [time], FL [level]."
 ```
 
 ## Airdrop Operations Phraseology
 
 ### DZ Clearance
 ```
-"ATLAS 21, cleared for airdrop approach DZ ECHO. 
+"REACH 41, cleared for airdrop approach DZ ECHO. 
 Restricted area R-[number] is active, surface to [altitude]. 
 No other traffic in the area. Winds [direction] at [speed], 
 altimeter [setting]."
@@ -106,12 +106,12 @@ altimeter [setting]."
 
 ### Drop Clearance (ATC to Aircraft)
 ```
-"ATLAS 21, cleared for drop. Report DZ clear."
+"REACH 41, cleared for drop. Report DZ clear."
 ```
 
 ### Post-Drop
 ```
-"ATLAS 21, roger, DZ clear. Climb and maintain FL [level], 
+"REACH 41, roger, DZ clear. Climb and maintain FL [level], 
 cleared direct [waypoint]. Restricted area R-[number] deactivated."
 ```
 
@@ -119,27 +119,27 @@ cleared direct [waypoint]. Restricted area R-[number] deactivated."
 
 ### Distress (MAYDAY)
 ```
-Pilot: "MAYDAY, MAYDAY, MAYDAY. ATLAS 21, [nature of emergency], 
+Pilot: "MAYDAY, MAYDAY, MAYDAY. REACH 41, [nature of emergency], 
 [souls on board], [fuel remaining in time], [pilot intentions]."
 
-ATC: "ATLAS 21, roger MAYDAY. All aircraft standby. 
-ATLAS 21, say intentions. Crash/fire/rescue alerted."
+ATC: "REACH 41, roger MAYDAY. All aircraft standby. 
+REACH 41, say intentions. Crash/fire/rescue alerted."
 ```
 
 ### Urgency (PAN-PAN)
 ```
-Pilot: "PAN-PAN, PAN-PAN, PAN-PAN. ATLAS 21, [nature of urgency], 
+Pilot: "PAN-PAN, PAN-PAN, PAN-PAN. REACH 41, [nature of urgency], 
 [request/intentions]."
 
-ATC: "ATLAS 21, roger PAN-PAN. Priority handling approved. 
+ATC: "REACH 41, roger PAN-PAN. Priority handling approved. 
 Say request."
 ```
 
 ### Lost Communications
 If radio failure suspected:
 ```
-ATC: "ATLAS 21, if you read, squawk [code]."
-ATC: "ATLAS 21, if you read, turn right heading [degrees]."
+ATC: "REACH 41, if you read, squawk [code]."
+ATC: "REACH 41, if you read, turn right heading [degrees]."
 ```
 
 ## Readback Requirements

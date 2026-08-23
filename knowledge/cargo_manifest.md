@@ -2,7 +2,7 @@
 
 ## Mission Identifier
 - **Operation**: AIRDROP ALPHA
-- **Aircraft**: C-130J-30 Super Hercules (ATLAS 21)
+- **Aircraft**: C-130J-30 Super Hercules (REACH 41)
 - **Mission Date**: As briefed
 - **Departure**: KXYZ (Home Station)
 - **Drop Zone**: DZ ECHO (N35°15.0' W106°40.0')

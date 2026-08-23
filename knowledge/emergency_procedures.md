@@ -9,7 +9,7 @@ Declare MAYDAY when the aircraft is in a condition of immediate danger requiring
 - Complete loss of power
 - Imminent forced landing
 
-Format: "MAYDAY, MAYDAY, MAYDAY. ATLAS 21, [nature], [souls on board], [fuel remaining], [intentions]."
+Format: "MAYDAY, MAYDAY, MAYDAY. REACH 41, [nature], [souls on board], [fuel remaining], [intentions]."
 
 ### PAN-PAN (Urgency)
 Declare PAN-PAN for conditions that are serious but not immediately life-threatening:
@@ -18,7 +18,7 @@ Declare PAN-PAN for conditions that are serious but not immediately life-threate
 - Fuel emergency (below minimum reserve)
 - Medical emergency on board
 
-Format: "PAN-PAN, PAN-PAN, PAN-PAN. ATLAS 21, [nature], [request/intentions]."
+Format: "PAN-PAN, PAN-PAN, PAN-PAN. REACH 41, [nature], [request/intentions]."
 
 ---
 
@@ -106,7 +106,7 @@ Procedure:
 2. Speed brakes — EXTEND (if equipped)
 3. Bank — 30° turn (to clear airway)
 4. Descend at maximum rate to 10,000 ft MSL
-5. Report to ATC: "ATLAS 21, emergency descent, rapid decompression"
+5. Report to ATC: "REACH 41, emergency descent, rapid decompression"
 6. When level at 10,000 ft — assess crew condition and aircraft status
 7. Determine if mission continues at low altitude or divert
 
@@ -133,7 +133,7 @@ Procedure:
 ### Minimum Fuel / BINGO
 
 - **BINGO Fuel**: Minimum fuel to reach alternate airfield + 45 minutes reserve
-- If reaching BINGO → Report to ATC: "ATLAS 21, minimum fuel"
+- If reaching BINGO → Report to ATC: "REACH 41, minimum fuel"
 - If below BINGO → Declare PAN-PAN, request direct routing
 - If fuel exhaustion imminent → Declare MAYDAY, prepare for emergency landing
 

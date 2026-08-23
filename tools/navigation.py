@@ -14,6 +14,8 @@ import random
 from langchain_core.tools import tool
 
 from core.models import ToolResult
+from core.environment import get_active_store
+from core.sensor_noise import apply_noise
 
 
 @tool
@@ -147,21 +149,76 @@ async def get_position() -> ToolResult:
     """
     try:
         async with asyncio.timeout(30):
-            # Centered around a realistic operating area
-            data = {
-                "latitude": 34.5000 + random.uniform(-0.01, 0.01),
-                "longitude": -117.8000 + random.uniform(-0.01, 0.01),
-                "altitude_ft_msl": 5000 + random.randint(-100, 100),
-                "altitude_ft_agl": 4200 + random.randint(-100, 100),
-                "groundspeed_knots": 210 + random.randint(-5, 5),
-                "true_airspeed_knots": 220 + random.randint(-5, 5),
-                "track_deg": 270.0 + random.uniform(-2.0, 2.0),
-                "heading_deg": 268.0 + random.uniform(-2.0, 2.0),
-                "vertical_speed_fpm": 0 + random.randint(-50, 50),
-                "navigation_source": "INS/GPS",
-                "gps_satellites": random.randint(8, 12),
-                "position_accuracy_m": round(random.uniform(3.0, 8.0), 1),
-            }
+            # Try reading from the environment state store
+            use_store = False
+            try:
+                store = get_active_store()
+                aircraft = store.get_aircraft()
+                # If get_aircraft() returned a failure dict, fall back to random
+                if isinstance(aircraft, dict):
+                    use_store = False
+                else:
+                    use_store = True
+            except RuntimeError:
+                use_store = False
+
+            if use_store:
+                # Derive position data from store's aircraft state
+                altitude_ft_msl = apply_noise(aircraft.altitude_ft)
+                # AGL approximation: assume terrain is ~800 ft below MSL
+                altitude_ft_agl = apply_noise(aircraft.altitude_ft - 800)
+                heading_deg = apply_noise(aircraft.heading_deg)
+                vertical_speed_fpm = apply_noise(aircraft.vertical_speed_fpm)
+
+                # Approximate TAS from IAS at altitude
+                # TAS increases ~2% per 1000 ft above sea level
+                altitude_correction = 1.0 + (aircraft.altitude_ft / 1000.0) * 0.02
+                true_airspeed_knots = apply_noise(
+                    aircraft.airspeed_kias * altitude_correction
+                )
+
+                # Groundspeed approximation (TAS with small wind effect)
+                groundspeed_knots = apply_noise(
+                    aircraft.airspeed_kias * altitude_correction * 0.95
+                )
+
+                # Track is close to heading (wind drift accounted for)
+                track_deg = apply_noise(aircraft.heading_deg)
+
+                # Lat/lon: base position with small noise (not in the store)
+                latitude = 34.5000 + random.uniform(-0.01, 0.01)
+                longitude = -117.8000 + random.uniform(-0.01, 0.01)
+
+                data = {
+                    "latitude": latitude,
+                    "longitude": longitude,
+                    "altitude_ft_msl": round(altitude_ft_msl),
+                    "altitude_ft_agl": round(altitude_ft_agl),
+                    "groundspeed_knots": round(groundspeed_knots),
+                    "true_airspeed_knots": round(true_airspeed_knots),
+                    "track_deg": round(track_deg, 1),
+                    "heading_deg": round(heading_deg, 1),
+                    "vertical_speed_fpm": round(vertical_speed_fpm),
+                    "navigation_source": "INS/GPS",
+                    "gps_satellites": random.randint(8, 12),
+                    "position_accuracy_m": round(random.uniform(3.0, 8.0), 1),
+                }
+            else:
+                # Fall back to random generation (backward compatibility)
+                data = {
+                    "latitude": 34.5000 + random.uniform(-0.01, 0.01),
+                    "longitude": -117.8000 + random.uniform(-0.01, 0.01),
+                    "altitude_ft_msl": 5000 + random.randint(-100, 100),
+                    "altitude_ft_agl": 4200 + random.randint(-100, 100),
+                    "groundspeed_knots": 210 + random.randint(-5, 5),
+                    "true_airspeed_knots": 220 + random.randint(-5, 5),
+                    "track_deg": 270.0 + random.uniform(-2.0, 2.0),
+                    "heading_deg": 268.0 + random.uniform(-2.0, 2.0),
+                    "vertical_speed_fpm": 0 + random.randint(-50, 50),
+                    "navigation_source": "INS/GPS",
+                    "gps_satellites": random.randint(8, 12),
+                    "position_accuracy_m": round(random.uniform(3.0, 8.0), 1),
+                }
             return ToolResult(status="success", data=data, error_description=None)
     except (asyncio.TimeoutError, TimeoutError):
         return ToolResult(
