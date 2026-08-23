@@ -153,6 +153,20 @@ class BaseAgent:
                 self.history.append(AIMessage(content=raw_text))
                 return []
 
+            # Catch verbalized silence patterns: "(Silence — ...)" or "(Silent — ...)"
+            stripped_lower = raw_text.strip().lower()
+            if (
+                stripped_lower.startswith("(silence")
+                or stripped_lower.startswith("(silent")
+                or stripped_lower.startswith("*silence")
+                or stripped_lower.startswith("*silent")
+                or stripped_lower.startswith("*no response")
+                or stripped_lower == "no response needed."
+                or stripped_lower == "no response needed"
+            ):
+                self.history.append(AIMessage(content=raw_text))
+                return []
+
             outgoing = self._format_outgoing(raw_text, default_to=msg.from_callsign)
             self.history.append(AIMessage(content=raw_text))
             self._trim_history()
