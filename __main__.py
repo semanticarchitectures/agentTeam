@@ -63,6 +63,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="Path to the YAML configuration file (LLM provider, model, API key).",
     )
+    parser.add_argument(
+        "--turn-delay",
+        type=float,
+        default=1.0,
+        help="Delay in seconds between agent turns to respect API rate limits. "
+        "Default 1.0s. Set to 0 for no delay.",
+    )
     return parser.parse_args(argv)
 
 
@@ -125,6 +132,7 @@ async def run_simulation(args: argparse.Namespace) -> None:
     orch_config = OrchestratorConfig(
         agents=agents,
         scenario_path=scenario_path,
+        turn_delay_seconds=args.turn_delay,
     )
 
     orchestrator = Orchestrator(config=orch_config)

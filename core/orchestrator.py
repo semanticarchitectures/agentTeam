@@ -41,12 +41,15 @@ class OrchestratorConfig:
         scenario_path: Path to the YAML scenario file.
         phase_timeout: Maximum simulated seconds per phase before forced advance.
         log_file_path: Path for the output JSON log file.
+        turn_delay_seconds: Delay in seconds between agent turns to respect API rate limits.
+            Set to 0.0 for no delay (fastest execution). Default is 1.0 second.
     """
 
     agents: list[Any]
     scenario_path: Path
     phase_timeout: float = 600.0
     log_file_path: Path = field(default_factory=lambda: Path("simulation_log.json"))
+    turn_delay_seconds: float = 0.0
 
 
 class OrchestratorError(Exception):
@@ -344,10 +347,14 @@ class Orchestrator:
         """Execute one round-robin pass: each active agent gets one turn.
 
         Degraded agents are excluded from turn-taking. Each agent processes
-        any pending messages in its queue during its turn.
+        any pending messages in its queue during its turn. A configurable
+        delay is inserted between turns to respect API rate limits.
         """
         self._env_store.lock()
         try:
+            turn_delay = self._config.turn_delay_seconds
+            first_turn = True
+
             for callsign in self._agent_order:
                 agent = self._agents.get(callsign)
                 if agent is None:
@@ -356,6 +363,11 @@ class Orchestrator:
                 # Skip degraded agents
                 if hasattr(agent, "degraded") and agent.degraded:
                     continue
+
+                # Insert delay between agent turns (not before the first)
+                if turn_delay > 0 and not first_turn:
+                    await asyncio.sleep(turn_delay)
+                first_turn = False
 
                 # Notify turn completion observers
                 for callback in self._on_turn_complete:
